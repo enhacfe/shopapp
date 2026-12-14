@@ -6,7 +6,7 @@ from flask import Flask, flash, redirect, render_template, request, url_for
 from prometheus_flask_exporter import PrometheusMetrics
 
 # Change this (e.g. to "2.0") and push to GitHub to demonstrate a rolling update.
-VERSION = os.getenv("APP_VERSION", "1.0")
+VERSION = os.getenv("APP_VERSION", "2.0")
 
 PRODUCT_SERVICE_URL = os.getenv("PRODUCT_SERVICE_URL", "http://localhost:5001")
 ORDER_SERVICE_URL = os.getenv("ORDER_SERVICE_URL", "http://localhost:5002")
