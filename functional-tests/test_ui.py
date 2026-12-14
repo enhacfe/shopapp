@@ -67,4 +67,4 @@ def test_ordering_too_much_shows_error(driver, base_url):
 
 def test_version_shown_in_footer(driver, base_url):
     driver.get(base_url)
-    assert "ShopApp version" in driver.find_element(By.ID, "version").text
+    assert "ShopApp v99" in driver.find_element(By.ID, "version").text
