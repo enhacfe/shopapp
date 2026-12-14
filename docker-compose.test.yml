@@ -20,8 +20,4 @@ services:
         condition: service_healthy
       selenium:
         condition: service_started
-    command: >
-      sh -c "pip install --quiet --user -r requirements.txt &&
-             python -m pytest -v
-             --junitxml=reports/functional-results.xml
-             --html=reports/functional-report.html --self-contained-html"
+    command: ["sh", "-c", "pip install --quiet --user -r requirements.txt && python -m pytest -v --junitxml=reports/functional-results.xml --html=reports/functional-report.html --self-contained-html"]
