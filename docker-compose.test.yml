@@ -1,0 +1,27 @@
+# Adds a Selenium Chrome browser and a test runner to docker-compose.yml.
+#   docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm functional-tests
+services:
+  selenium:
+    image: selenium/standalone-chrome:latest
+    shm_size: 2gb
+
+  functional-tests:
+    image: python:3.12-slim
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"   # so report files belong to the Jenkins user
+    working_dir: /tests
+    volumes:
+      - ./functional-tests:/tests
+    environment:
+      HOME: /tmp
+      FRONTEND_URL: http://frontend:5000
+      SELENIUM_URL: http://selenium:4444/wd/hub
+    depends_on:
+      frontend:
+        condition: service_healthy
+      selenium:
+        condition: service_started
+    command: >
+      sh -c "pip install --quiet --user -r requirements.txt &&
+             python -m pytest -v
+             --junitxml=reports/functional-results.xml
+             --html=reports/functional-report.html --self-contained-html"

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Recent orders</h2>
+<table id="orders-table">
+  <tr><th>Order #</th><th>Product</th><th>Quantity</th><th>Total</th></tr>
+  {% for o in orders %}
+  <tr class="order-row">
+    <td>{{ o.id }}</td><td class="order-product">{{ o.product_name }}</td>
+    <td>{{ o.quantity }}</td><td>${{ "%.2f"|format(o.total) }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% if not orders %}<p id="no-orders">No orders yet.</p>{% endif %}
+{% endblock %}

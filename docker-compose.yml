@@ -1,0 +1,56 @@
+# Runs the whole app locally / in Jenkins for functional testing.
+#   Local:   docker compose up --build    then open http://localhost:5000
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: shopdb
+      POSTGRES_USER: shopuser
+      POSTGRES_PASSWORD: shoppass
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopuser -d shopdb"]
+      interval: 3s
+      retries: 20
+
+  product-service:
+    build: ./product-service
+    image: ${DOCKERHUB_USER:-local}/shopapp-product-service:${IMAGE_TAG:-latest}
+    environment:
+      DATABASE_URL: postgresql+psycopg2://shopuser:shoppass@postgres:5432/shopdb
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5001/health')"]
+      interval: 3s
+      retries: 30
+
+  order-service:
+    build: ./order-service
+    image: ${DOCKERHUB_USER:-local}/shopapp-order-service:${IMAGE_TAG:-latest}
+    environment:
+      DATABASE_URL: postgresql+psycopg2://shopuser:shoppass@postgres:5432/shopdb
+      PRODUCT_SERVICE_URL: http://product-service:5001
+    depends_on:
+      product-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5002/health')"]
+      interval: 3s
+      retries: 30
+
+  frontend:
+    build: ./frontend
+    image: ${DOCKERHUB_USER:-local}/shopapp-frontend:${IMAGE_TAG:-latest}
+    environment:
+      PRODUCT_SERVICE_URL: http://product-service:5001
+      ORDER_SERVICE_URL: http://order-service:5002
+    ports:
+      - "${FRONTEND_PORT:-5000}:5000"
+    depends_on:
+      order-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 3s
+      retries: 30

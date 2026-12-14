@@ -1,0 +1,33 @@
+# PersistentVolume: storage on the Minikube node's disk
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: shopapp-postgres-pv
+  labels:
+    app: postgres
+spec:
+  storageClassName: manual
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /data/shopapp-postgres
+---
+# PersistentVolumeClaim: the database pod asks for that storage
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: shopapp
+spec:
+  storageClassName: manual
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  selector:
+    matchLabels:
+      app: postgres

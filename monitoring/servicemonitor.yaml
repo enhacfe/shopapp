@@ -1,0 +1,19 @@
+# Tells Prometheus to scrape /metrics from every ShopApp service every 15 seconds
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: shopapp
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - shopapp
+  selector:
+    matchLabels:
+      app.kubernetes.io/part-of: shopapp
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

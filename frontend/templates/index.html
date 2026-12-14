@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Products</h2>
+<table id="product-table">
+  <tr><th>ID</th><th>Name</th><th>Price</th><th>Stock</th></tr>
+  {% for p in products %}
+  <tr class="product-row">
+    <td>{{ p.id }}</td><td class="product-name">{{ p.name }}</td>
+    <td>${{ "%.2f"|format(p.price) }}</td><td>{{ p.stock }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>Place an order</h2>
+<form id="order-form" method="post" action="/order">
+  <select id="product-select" name="product_id">
+    {% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+  </select>
+  <input id="quantity" name="quantity" type="number" min="1" value="1">
+  <button id="place-order" type="submit">Place order</button>
+</form>
+{% endblock %}
